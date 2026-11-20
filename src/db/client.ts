@@ -1,7 +1,8 @@
 import { attachDatabasePool } from "@vercel/functions";
 import { drizzle as drizzlePostgres } from "drizzle-orm/node-postgres";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
+import { retryPoolConnect } from "./connect-retry";
 import * as schema from "./schema";
 
 // Override for throwaway databases, such as the e2e run
@@ -16,6 +17,9 @@ function createDb() {
   const pool = new Pool({ connectionString: url, idleTimeoutMillis: 5_000, connectionTimeoutMillis: 10_000 });
   // Keeps the function awake until idle connections close, so a pause can't strand one
   attachDatabasePool(pool);
+  // An idle client dropped by the server must not crash the process
+  pool.on("error", (err) => console.warn(`[db] idle client error: ${(err as { code?: string }).code ?? err.message}`));
+  retryPoolConnect<PoolClient>(pool, () => console.warn("[db] connect failed, retrying once"));
   return drizzlePostgres(pool, { schema });
 }
 
