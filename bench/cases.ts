@@ -8,7 +8,6 @@ import { type BusinessProfile, businessProfileSchema, type JurisdictionLevel } f
 import type { IntakeSuggestion } from "@/lib/intake/suggestion-schema";
 import type { MarketingIntake } from "@/lib/marketing/intake";
 import type { VerifiedRequirement } from "@/lib/research/verify";
-import type { PlatformId } from "@/lib/website/types";
 
 // Business profiles for the benchmark, each with the inputs every AI task needs and the answers its grader expects.
 // All four are in Austin, Texas, so research is graded against the saved Texas, Travis County and Austin pages.
@@ -65,7 +64,6 @@ export interface BenchCase {
   plan: { answers: PlanAnswerInput[]; steps: PlanStepFact[] };
   marketing: MarketingIntake;
   bios: { want: MarketingPlatformId[] };
-  website: { platform: PlatformId; explain: PlatformId };
   received: { pages: DocumentPage[]; steps: { key: string; title: string }[]; expected: ReceivedExpectation };
   form: { question: string; onForm: boolean; mentions: string[] };
   // Words drawn in the synthetic logo; misspelled ones should not pass the lettering check
@@ -284,7 +282,6 @@ export const CASES: BenchCase[] = [
     },
     marketing: { include: ["instagram", "facebook"], have: ["instagram"], exclude: ["tiktok"], social: "some", seo: "new", content: "some", done: ["social_accounts", "word_of_mouth"], doneNote: "" },
     bios: { want: ["instagram", "facebook", "google_business"] },
-    website: { platform: "square", explain: "square" },
     received: {
       pages: page([
         "Department of the Treasury, Internal Revenue Service",
@@ -373,7 +370,6 @@ export const CASES: BenchCase[] = [
     },
     marketing: { include: ["google_business", "nextdoor", "facebook"], have: ["facebook"], exclude: ["instagram", "tiktok"], social: "new", seo: "new", content: "new", done: ["word_of_mouth"], doneNote: "Flyers on a few doors" },
     bios: { want: ["google_business", "nextdoor", "yelp"] },
-    website: { platform: "first_sale", explain: "wix" },
     received: {
       pages: page([
         "Travis County Clerk, Recording Division",
@@ -470,7 +466,6 @@ export const CASES: BenchCase[] = [
     },
     marketing: { include: ["instagram", "tiktok", "pinterest"], have: [], exclude: ["nextdoor", "linkedin"], social: "confident", seo: "some", content: "some", done: ["none"], doneNote: "" },
     bios: { want: ["instagram", "tiktok", "pinterest"] },
-    website: { platform: "shopify", explain: "shopify" },
     received: {
       pages: page([
         "Texas Comptroller of Public Accounts",
@@ -557,7 +552,6 @@ export const CASES: BenchCase[] = [
     },
     marketing: { include: [], have: [], exclude: [], social: "new", seo: "new", content: "new", done: ["none"], doneNote: "" },
     bios: { want: ["instagram", "facebook"] },
-    website: { platform: "first_sale", explain: "first_sale" },
     received: {
       pages: page([
         "Texas Business Records Service",

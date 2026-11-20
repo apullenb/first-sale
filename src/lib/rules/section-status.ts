@@ -50,9 +50,8 @@ export interface JourneyFacts {
   logoChosen: boolean;
   // The owner approved the short description of their brand
   brandDescribed: boolean;
-  // The demo finish of a SnapStart site, or an existing site connected in the demo
+  // The demo finish of a SnapStart site
   websiteFinished: boolean;
-  websiteConnected: boolean;
   products: number;
   // The products step's name, from the owner's answers and confirmed items
   productsTitle?: string;
@@ -69,7 +68,7 @@ export interface JourneyFacts {
 export type SidebarStatus = Record<string, PartStatus>;
 
 // Brand steps the owner can mark "I already have this"; social accounts add their platform, like "social:instagram"
-export const MARK_KEYS = ["logo", "brand", "website", "products", "marketing", "social"] as const;
+export const MARK_KEYS = ["logo", "brand", "products", "marketing", "social"] as const;
 export type MarkKey = (typeof MARK_KEYS)[number];
 
 export interface StartStep {
@@ -188,7 +187,7 @@ export function sidebarStatus(facts: JourneyFacts): SidebarStatus {
     "/documents": { state: facts.libraryToCheck ? "todo" : "done", count: facts.libraryToCheck, minutes: 0 },
     "/brand": either(facts.brandDescribed || marked("brand")),
     "/logo": either(facts.logoChosen || marked("logo")),
-    "/website": either(facts.websiteFinished || facts.websiteConnected || marked("website")),
+    "/website": either(facts.websiteFinished),
     "/products": { ...either(facts.products > 0 || marked("products")), ...(facts.productsTitle ? { title: facts.productsTitle } : {}) },
     "/marketing": either(facts.marketingApproved || marked("marketing")),
     "/social": either(

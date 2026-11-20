@@ -46,8 +46,7 @@ import type { Contacts } from "@/lib/research/contacts";
 import type { CoverageCell } from "@/lib/research/coverage";
 import type { OfficeContact } from "@/lib/research/office";
 import type { FormVerification } from "@/lib/documents/official-forms";
-import type { MoreOptions, OptionExplanation } from "@/lib/website/options";
-import { type DomainCheck, type ExistingSite, PLATFORMS, type SiteFinish, type WebsiteContent } from "@/lib/website/types";
+import type { DomainCheck, SiteFinish, WebsiteContent } from "@/lib/website/types";
 import type { SiteDesign } from "@/lib/website/site/design";
 import { PHOTO_CATEGORIES, PHOTO_CROPS, PHOTO_LOOKS, type PhotoCheck, type PhotoReview } from "@/lib/photos/types";
 import { ASSET_KINDS, ASSET_ORIGINS, type AssetCheck, type BrandBrief, type BrandDesign, type BrandPicks, type ConceptReply, IMAGE_MEDIUMS, type ImageScenes } from "@/lib/brand/types";
@@ -631,28 +630,20 @@ export const productPhotoVersions = pgTable(
   ],
 );
 
-// The owner's website plan: platform, web address, drafted page copy and setup progress. One per business.
+// The owner's website plan: web address, drafted page copy, design and finish. One per business.
 export const websitePlans = pgTable("website_plans", {
   businessId: text("business_id")
     .primaryKey()
     .references(() => businesses.id, { onDelete: "cascade" }),
-  platform: text("platform", { enum: PLATFORMS }),
   domain: text("domain"),
   domainChecks: jsonb("domain_checks").$type<DomainCheck[]>().notNull().default([]),
   content: jsonb("content").$type<WebsiteContent>(),
   // Set when the owner approves the page copy; cleared when they change it
   contentApprovedAt: timestamp("content_approved_at", { withTimezone: true }),
-  setupDone: jsonb("setup_done").$type<string[]>().notNull().default([]),
-  // Other builders Muse found when the owner asked, with their sources
-  moreOptions: jsonb("more_options").$type<MoreOptions>(),
-  // "Explain more" answers, by option key, so each is written once
-  explanations: jsonb("explanations").$type<Record<string, OptionExplanation>>().notNull().default({}),
   // The site SnapStart builds: look, parts shown, and each item's price, photo and buy link
   design: jsonb("design").$type<SiteDesign>(),
   // Demo finish of the site SnapStart builds; nothing is published
   finished: jsonb("finished").$type<SiteFinish>(),
-  // A site the owner already has, connected in the demo
-  existingSite: jsonb("existing_site").$type<ExistingSite>(),
   updatedAt: updatedAt(),
 });
 
@@ -875,47 +866,6 @@ export const operationSetups = pgTable("operation_setups", {
   paused: boolean("paused").notNull().default(false),
   updatedAt: updatedAt(),
 }, (table) => [primaryKey({ columns: [table.businessId, table.kind] })]);
-
-export const squareConnections = pgTable("square_connections", {
-  businessId: businessId().primaryKey(),
-  environment: text("environment").notNull(),
-  merchantId: text("merchant_id"),
-  credentials: text("credentials"),
-  oauthStateHash: text("oauth_state_hash"),
-  oauthExpiresAt: timestamp("oauth_expires_at", { withTimezone: true }),
-  generation: text("generation").notNull(),
-  updatedAt: updatedAt(),
-});
-
-export const squareDescriptionDrafts = pgTable("square_description_drafts", {
-  id: id(),
-  businessId: businessId(),
-  connectionGeneration: text("connection_generation").notNull(),
-  itemId: text("item_id").notNull(),
-  name: text("name").notNull(),
-  original: jsonb("original").$type<import("@/lib/square/client").SquareItem>().notNull(),
-  description: text("description").notNull(),
-  simulated: boolean("simulated").notNull(),
-  status: text("status", { enum: ["pending", "approved", "succeeded", "cancelled", "conflict"] }).notNull().default("pending"),
-  approvedAt: timestamp("approved_at", { withTimezone: true }),
-  completedAt: timestamp("completed_at", { withTimezone: true }),
-  createdAt: createdAt(),
-}, (table) => [index("square_drafts_business_idx").on(table.businessId)]);
-
-export const squareProductLinks = pgTable("square_product_links", {
-  productId: text("product_id").primaryKey().references(() => products.id, { onDelete: "cascade" }),
-  businessId: businessId(),
-  merchantId: text("merchant_id").notNull(),
-  environment: text("environment").notNull(),
-  remoteId: text("remote_id"),
-  origin: text("origin", { enum: ["imported", "published"] }).notNull(),
-  remote: jsonb("remote").$type<import("@/lib/square/client").SquareItem>(),
-  fingerprint: text("fingerprint"),
-  importedAt: timestamp("imported_at", { withTimezone: true }),
-  publishedAt: timestamp("published_at", { withTimezone: true }),
-  pushedAt: timestamp("pushed_at", { withTimezone: true }),
-  pending: jsonb("pending").$type<{ key: string; fingerprint: string; object: import("@/lib/square/client").SquareItem }>(),
-}, (table) => [uniqueIndex("square_product_remote_idx").on(table.businessId, table.environment, table.merchantId, table.remoteId)]);
 
 export const orderPayments = pgTable("order_payments", {
   id: id(),

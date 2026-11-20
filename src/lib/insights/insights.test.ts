@@ -40,7 +40,7 @@ const sources = (overrides: Partial<InsightSources> = {}): InsightSources => ({
   planInputs: { customers: "Neighbors and market shoppers", costs: "" },
   brand: null,
   brandColors: [],
-  website: { platform: "square", domain: null, content: null, contentApprovedAt: null, setupDone: [] },
+  website: { domain: null, content: null, contentApprovedAt: null },
   approvedPhotos: 2,
   ...overrides,
 });
@@ -60,7 +60,7 @@ describe("insight facts", () => {
     expect(inputs.planAnswers).toEqual([{ question: "Who are your main customers?", answer: "Neighbors and market shoppers" }]);
     expect(message).toContain("sourdough loaves");
     expect(message).toContain("Under $1,000");
-    expect(message).toContain("Square");
+    expect(message).toContain('"words": "not drafted"');
     expect(message).toContain('"notSure": true');
     expect(message).not.toContain("Maria Lopez");
     expect(message).not.toContain("12 Elm Street");
@@ -86,7 +86,7 @@ describe("insight facts", () => {
     expect(known.has("34")).toBe(false);
     expect(known.has("2")).toBe(false);
     // Those are SnapStart's own counts, which the model may repeat but never as money
-    expect([...appNumbers(buildInputs(sources()), NOW)].sort()).toEqual(["0", "1", "2", "34"]);
+    expect([...appNumbers(buildInputs(sources()), NOW)].sort()).toEqual(["1", "2", "34"]);
   });
 
   it("works out how far away the launch is in code", () => {
@@ -119,7 +119,7 @@ describe("insight facts", () => {
       buildInputs(
         sources({
           profile: { ...sources().profile, launchDate: "2027-01-15" },
-          website: { platform: "wix", domain: null, content: null, contentApprovedAt: null, setupDone: [] },
+          website: { domain: "risebakery.com", content: null, contentApprovedAt: null },
         }),
       ),
     );

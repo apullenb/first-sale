@@ -4,23 +4,12 @@ import { candles, tacos } from "./scenarios";
 import { newOwner, open } from "./support";
 
 test.describe("website setup and visual editor", () => {
-  test("setup contains only two steps, completed choices collapse, and editing has its own workspace", async ({ browser }) => {
+  test("setup is the web address and the SnapStart draft, and editing has its own workspace", async ({ browser }) => {
     const { page } = await newOwner(browser, tacos);
     await open(page, "/website");
-    const options = page.getByRole("region", { name: "How you’ll build it" });
-    for (const name of ["SnapStart site", "Square", "Wix", "Shopify"]) await expect(options.getByRole("article", { name, exact: true })).toBeVisible();
-    for (const name of ["Wix", "Shopify"]) {
-      const card = options.getByRole("article", { name, exact: true });
-      await expect(card).toContainText("Coming Soon");
-      await expect(card.getByRole("button")).toHaveCount(0);
-    }
+    await expect(page.getByRole("heading", { name: "How you’ll build it" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Your web address", exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: /Step 3|Step 4|Write your pages|Design it and see it live/ })).toHaveCount(0);
-    await options.getByRole("button", { name: "Choose SnapStart site", exact: true }).click();
-    await expect(options).toContainText("SnapStart website · Built around your brand");
-    await expect(options.getByRole("article")).toHaveCount(0);
-    await options.getByRole("button", { name: "Edit option" }).click();
-    await expect(options.getByRole("article", { name: "Square", exact: true })).toBeVisible();
-    await options.getByRole("button", { name: "Done", exact: true }).click();
     await expect(page.getByRole("button", { name: "Build it for me", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Start from a blank page", exact: true }).click();
     await page.waitForURL("**/website/editor");
@@ -59,7 +48,7 @@ test.describe("website setup and visual editor", () => {
     await open(page, "/brand-library");
     const upload = page.getByRole("region", { name: "Add a picture" });
     for (const [name, file] of [["Candle header", "lavender"], ["Candle product", "cedar"]] as const) {
-      await upload.locator("input[type=file]").setInputFiles({ name: `${name}.png`, mimeType: "image/png", buffer: readFileSync(`e2e/fixtures/square-candles/${file}.png`) });
+      await upload.locator("input[type=file]").setInputFiles({ name: `${name}.png`, mimeType: "image/png", buffer: readFileSync(`e2e/fixtures/candles/${file}.png`) });
       await upload.getByRole("textbox", { name: "Name (optional)" }).fill(name);
       await upload.getByRole("button", { name: "Add to my Brand Library" }).click();
       await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
@@ -73,7 +62,6 @@ test.describe("website setup and visual editor", () => {
     await form.getByRole("button", { name: "Add product", exact: true }).click();
     await expect(page.getByRole("article", { name: "Library candle", exact: true })).toBeVisible();
     await open(page, "/website");
-    await page.getByRole("button", { name: "Choose SnapStart site", exact: true }).click();
     await page.getByRole("button", { name: "Build it for me", exact: true }).click();
     await page.waitForURL("**/website/editor", { timeout: 120000 });
     const editor = page.getByRole("region", { name: "Website editor", exact: true });

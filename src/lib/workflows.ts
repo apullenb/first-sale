@@ -22,14 +22,6 @@ export const WORKFLOWS = {
   website_theme: { title: "Design my website theme", summary: "Creates a website theme from your brand for you to review.", actor: "ai", usesAi: true, timeLimitMs: 180_000, offeredFor: [] },
   customer_intake: { title: "Read a customer request", summary: "Reads email or an invoice and prepares an order or job for review.", actor: "ai", usesAi: true, timeLimitMs: 5 * MINUTE, offeredFor: [] },
   email_import: { title: "Read new emails", summary: "Reads customer emails sent to your SnapStart address and prepares orders and requests for review.", actor: "ai", usesAi: true, timeLimitMs: 6 * MINUTE, offeredFor: [] },
-  square_description: {
-    title: "Draft a Square description",
-    summary: "Rewrites a product description for you to review before updating Square.",
-    actor: "ai",
-    usesAi: true,
-    timeLimitMs: 2 * MINUTE,
-    offeredFor: [],
-  },
   research: {
     title: "Find my requirements",
     summary: "Searches official government sites for your place, reads them, and lists the licenses and registrations you need.",
@@ -241,22 +233,6 @@ export const WORKFLOWS = {
   price_compare: {
     title: "Compare prices near you",
     summary: "Searches for similar products or services in your area and lists the prices their pages show.",
-    actor: "ai",
-    usesAi: true,
-    timeLimitMs: 6 * MINUTE,
-    offeredFor: [],
-  },
-  website_options: {
-    title: "Find more website options",
-    summary: "Searches the web for other website builders, with their prices, pros and cons.",
-    actor: "ai",
-    usesAi: true,
-    timeLimitMs: 6 * MINUTE,
-    offeredFor: [],
-  },
-  website_explain: {
-    title: "Explain a website option",
-    summary: "Explains one option for your business, from its checked facts.",
     actor: "ai",
     usesAi: true,
     timeLimitMs: 6 * MINUTE,

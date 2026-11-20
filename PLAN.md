@@ -150,7 +150,7 @@ Decided 2026-10-26: a **guided workspace**, direction A in the clickable prototy
 - **Branding (`/brand`)**
   - Autofilled brief → one-click feel words → brand picture (Muse Spark; the owner approves or rewrites it) → creative-director concepts (Muse Spark) → code-built drawing instructions (Muse Image) → blind lettering check (code decides) → owner picks → versions from the chosen logo → brand pictures → brand kit (`getMyBrand`).
 - **Website (`/website`)**
-  - Three vendor-checked options with code-worked costs and a code-based suggestion → "Explain more" from the card's facts → "Find more options" by web search, kept only where its own sources back it → registry check of a web address → drafted words from public facts only, numbers flagged → owner approves (PDF to Documents) → preview with the brand kit → setup checklist.
+  - SnapStart builds and hosts the site; no other builders or stores are connected. Registry check of a web address → drafted words from public facts only, numbers flagged → owner approves (PDF to Documents) → editor and preview with the brand kit → publish (hosting is a demo for now).
 - **Product photos (`/photos`)**
   - The photo is checked first, edited from the original, compared with it by AI, then approved by the owner.
   - Approved photos form the product library. They aren't linked to `products` rows yet.
@@ -193,13 +193,13 @@ src/
     documents/          document library, paperwork companion, business plan
     photos/             product photo upload, looks, comparison, review
     brand/              brand brief, feel picks, logo ideas, versions, brand pictures, kit
-    website/            platform cards, web address finder, words editor, preview, setup checklist
+    website/            web address finder, words editor, site editor, preview, publish
   data/
     source-packs/       official sources by place
     dotgov/             CISA's .gov registry snapshot (who owns each .gov site)
     places/             Census Bureau county and place lists
     official-forms/     hand-checked official forms, with quotes and dates
-    website-platforms.ts  Square, Wix and Shopify facts, from their own pages
+    snapstart-site.ts   the SnapStart site's hosting package and demo price
   db/                   schema (including account tables), client
   lib/
     ai/                 model-agnostic layer (the only place that talks to models)
@@ -211,7 +211,7 @@ src/
     documents/          upload checks, PDF reading and filling, companion, business plan, PDF writer
     photos/             photo checks, edit instructions, product-photo guidance
     brand/              brand brief, concepts, drawing instructions, lettering checks, sizes
-    website/            recommendation logic, costs, web address checks, words drafting, option search
+    website/            web address checks, words drafting, claim checks, site design and rendering
     rules/              stock, checklist order, startup plan, hiring math (plain code, unit-tested)
     details.ts          business details forms ask for, and the owner's decisions
     workflows.ts        registry of long jobs: who does them and their time limits
@@ -230,7 +230,7 @@ drizzle/                migrations
 | 2 | Intake: the business profile questions, one at a time, as in the prototype | Must | Built: click-based branching intake with examples, "not sure" help, autosave and resume, a confirmed-vs-open summary, and change impact with history. AI can pre-fill answers from a description. One business per owner. |
 | 3 | Research engine, requirements view, gaps, streaming calls, state source packs | Must | Built: federal, Texas, Travis County and Austin source packs, Muse web search for state, county and city pages filtered by the .gov registry, checked citations, applicability statuses decided in code, coverage by category, conflicts and written questions. Live Muse search is untested until there's an API key. |
 | 4 | Structure and path, checklist | Must | Startup plan built: next action and parallel steps, costs with renewals, numbered filing steps, submitted and approved status, review for re-check and decision changes, a PDF copy. Structure comparison page built: sourced explanations, code-based suggested path, what-ifs, confirmed decisions with history. |
-| 5 | Product → marketing | Must | Product photos built (Muse Image editing from the owner's own photo, with an AI comparison and the owner's approval). Branding built (logo ideas, versions, brand pictures, brand kit). Website built (three checked options, more by search, web address check, drafted words, setup checklist). Listings and posts not built. |
+| 5 | Product → marketing | Must | Product photos built (Muse Image editing from the owner's own photo, with an AI comparison and the owner's approval). Branding built (logo ideas, versions, brand pictures, brand kit). Website built (web address check, drafted words, editor and preview, demo publish). Listings and posts not built. |
 | 6 | Order → customer reply | Must | |
 | 8 | Completion: uploads, help chat on each task | Should | Paperwork companion and official forms built: IRS SS-4 downloaded, checked and filled in code; Texas Forms 205, 503 and AP-201 and the Travis County certificate checked and filled for review; reviewed copies as versions; outdated-draft flags; a library grouped by step with receipts and approvals. |
 | 9 | Your demo businesses polished end to end | Should | |

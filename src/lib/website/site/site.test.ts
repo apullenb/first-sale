@@ -181,9 +181,8 @@ describe("renderSite", () => {
 });
 
 describe("publishReadiness", () => {
-  const content: WebsiteContent = { ...copy, flags: [], platform: "first_sale", generatedAt: "2026-10-28T00:00:00Z", simulated: false };
+  const content: WebsiteContent = { ...copy, flags: [], generatedAt: "2026-10-28T00:00:00Z", simulated: false };
   const check = (patch: Partial<PublishCheck> = {}): PublishCheck => ({
-    platform: "first_sale",
     named: true,
     content,
     approved: true,
@@ -199,12 +198,10 @@ describe("publishReadiness", () => {
     expect(publishReadiness(check()).blockers).toEqual([]);
   });
 
-  it("blocks words that aren't approved, finished or written for this site", () => {
+  it("blocks words that aren't approved or finished", () => {
     expect(publishReadiness(check({ approved: false })).blockers).toEqual(["Approve your words in Page content."]);
     expect(publishReadiness(check({ content: { ...content, about: "[Add your story] and [more]" } })).blockers[0]).toMatch(/2 \[bracketed\] notes/);
-    expect(publishReadiness(check({ content: { ...content, platform: "wix" } })).blockers[0]).toMatch(/another platform/);
     expect(publishReadiness(check({ content: null })).blockers).toEqual(["Build a draft or add page content in the website editor."]);
-    expect(publishReadiness(check({ platform: "square" })).blockers[0]).toMatch(/SnapStart site/);
     expect(publishReadiness(check({ named: false })).blockers).toEqual(["Give your business a name in your answers first."]);
   });
 
@@ -230,7 +227,7 @@ describe("publishReadiness", () => {
 });
 
 describe("saved site checks", () => {
-  const content: WebsiteContent = { ...copy, flags: [], platform: "first_sale", generatedAt: "2026-10-28T00:00:00Z", simulated: false };
+  const content: WebsiteContent = { ...copy, flags: [], generatedAt: "2026-10-28T00:00:00Z", simulated: false };
   const file = (id: string) => ({ url: brandFileUrl(id), width: 10, height: 10 });
   const brand: BrandKit = {
     businessName: "Rise Bakery",
@@ -244,7 +241,6 @@ describe("saved site checks", () => {
   };
   const state = (patch: Partial<SiteState> = {}): SiteState => ({
     profile: testProfile(),
-    platform: "first_sale",
     approved: true,
     name: "Rise Bakery",
     content,

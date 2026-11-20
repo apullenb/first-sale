@@ -15,7 +15,7 @@ vi.mock("@/db/client", () => ({
 vi.mock("next/cache", () => ({ refresh: () => {}, revalidatePath: () => {}, updateTag: () => {} }));
 
 // Read-only actions; any other action must answer a demo session with the demo note
-const READ_ONLY = new Set(["jobsRunningAction", "placeOptionsAction", "explainOptionAction", "socialIdeasAction"]);
+const READ_ONLY = new Set(["jobsRunningAction", "placeOptionsAction", "socialIdeasAction"]);
 
 const APP = join(__dirname, "..", "app");
 function serverActionFiles(dir: string): string[] {
@@ -40,10 +40,5 @@ describe("server actions in a demo session", () => {
       const form = new FormData();
       expect(await action(form, "x"), name).toEqual(DEMO_REFUSAL);
     }
-  });
-
-  it("refuses the AI-backed read-only one through runWorkflow", async () => {
-    const { explainOptionAction } = await import("@/app/(app)/website/option-actions");
-    await expect(explainOptionAction("platform:squarespace")).rejects.toThrow("database touched");
   });
 });

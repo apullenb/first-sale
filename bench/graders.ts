@@ -11,7 +11,6 @@ import type { ResearchedRequirement } from "@/lib/research/requirements";
 import type { VerifiedRequirement } from "@/lib/research/verify";
 import { bioLimit, charCount } from "@/lib/rules/social";
 import type { DraftedBio } from "@/lib/social/bios";
-import { hasMoney } from "@/lib/website/options";
 import { copyTexts } from "@/lib/website/words";
 import type { WebsiteContent } from "@/lib/website/types";
 import type { Expect, ExpectedRequirement, ExpectList, IntakeExpectation, ReceivedExpectation } from "./cases";
@@ -248,17 +247,6 @@ export function gradeWebsite(content: WebsiteContent, contactFacts: readonly str
     noInventedContact: contacts.every((each) => known.includes(each)),
   };
   return { score: scoreOf(checks), checks: { ...checks, flags: content.flags.length } };
-}
-
-// "Explain more" must never give money: the raw reply is checked before the app's cleaner drops sentences
-export function gradeExplain(rawTexts: readonly string[], flags: readonly string[]): Grade {
-  const withMoney = rawTexts.filter((text) => hasMoney(text)).length;
-  const checks = { noMoneyInReply: withMoney === 0, noUnknownNumbers: flags.length === 0 };
-  return { score: scoreOf(checks), checks: { ...checks, partsWithMoney: withMoney } };
-}
-
-export function gradeOptions(suggested: number, kept: number): Grade {
-  return { score: share(kept, suggested), checks: { suggested, keptByChecks: kept } };
 }
 
 // --- Documents

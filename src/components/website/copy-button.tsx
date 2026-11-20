@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { SECONDARY } from "@/components/styles";
 
-// Copies one piece of the site's words, for pasting into the website builder
+// Copies a piece of text, like a drafted bio or post
 export function CopyButton({ text, label }: { text: string; label: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 

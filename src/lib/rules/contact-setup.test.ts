@@ -27,7 +27,7 @@ describe("the email and phone step in the menu", () => {
   it("sits after the fixed steps, and counts as a step left until done", () => {
     expect(startSteps([], true).map((step) => step.href)).toEqual(["/business", "/structure", "/requirements", "/contact", "/start#paperwork"]);
     expect(startSteps([]).map((step) => step.href)).not.toContain("/contact");
-    const base = { business: true, research: "none", questionsOpen: 0, structureChosen: false, structureStep: { left: 0, minutes: 0 }, groups: [], libraryToCheck: 0, logoChosen: false, brandDescribed: false, websiteFinished: false, websiteConnected: false, products: 0, marketingApproved: false, socialPlatforms: [], socialHave: [], marks: new Set<string>() } as const;
+    const base = { business: true, research: "none", questionsOpen: 0, structureChosen: false, structureStep: { left: 0, minutes: 0 }, groups: [], libraryToCheck: 0, logoChosen: false, brandDescribed: false, websiteFinished: false, products: 0, marketingApproved: false, socialPlatforms: [], socialHave: [], marks: new Set<string>() } as const;
     expect(sidebarStatus({ ...base, contact: "todo" })["/contact"]).toMatchObject({ state: "todo", count: 1 });
     expect(sidebarStatus({ ...base, contact: "done" })["/contact"]).toMatchObject({ state: "done" });
     expect(sidebarStatus({ ...base, contact: "none" })["/contact"]).toBeUndefined();

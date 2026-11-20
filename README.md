@@ -25,8 +25,8 @@ SnapStart is a startup kit that tailors itself to the user's actual business. It
 ![Postgres](https://img.shields.io/badge/Postgres-Neon_%7C_PGlite-4169e1?logo=postgresql&logoColor=white)
 <br>
 ![Meta Muse](https://img.shields.io/badge/AI-Meta_Muse_Spark_%2B_Muse_Image-0866ff?logo=meta&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-2%2C003_tests_passing-6e9f18?logo=vitest&logoColor=white)
-![Playwright](https://img.shields.io/badge/Playwright-49_e2e_tests_passing-2ead33?logo=playwright&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-1%2C886_tests_passing-6e9f18?logo=vitest&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-56_e2e_tests_passing-2ead33?logo=playwright&logoColor=white)
 ![Node 24](https://img.shields.io/badge/Node-24-5fa04e?logo=nodedotjs&logoColor=white)
 
 <br>
@@ -198,9 +198,9 @@ Muse Image draws the logo ideas. From the chosen logo, SnapStart builds the stac
 
 <img src="docs/media/nav/create-your-website.webp" alt="Menu link: Create your website" width="201" height="32">
 
-Choose a platform and web address in a focused two-step setup, then open the website builder. SnapStart designs the theme from the saved brand brief, palette, audience, lettering and real imagery, and the designs go well beyond a template: split, photo-cover and editorial openings, framed product grids and story bands, with the see-through logo sitting cleanly on any background. Products and photos flow in from the product library, with header images from the Brand Library. Owners click the live page to edit, refine the theme with AI, arrange sections, adjust typography and colors, choose images and manage product details, with undo, redo and saved drafts.
+SnapStart builds and hosts the site itself. Pick a web address, then open the website builder. SnapStart designs the theme from the saved brand brief, palette, audience, lettering and real imagery, and the designs go well beyond a template: split, photo-cover and editorial openings, framed product grids and story bands, with the see-through logo sitting cleanly on any background. Products and photos flow in from the product library, with header images from the Brand Library. Owners click the live page to edit, refine the theme with AI, arrange sections, adjust typography and colors, choose images and manage product details, with undo, redo and saved drafts.
 
-**Publish website** opens a final check: the finished site at computer and phone width, with SnapStart confirming everything is ready. One more step brings up SnapStart web hosting\*, a simple monthly subscription that puts the site online and keeps it current every time the owner makes a change. For the hackathon, this step is a clearly labeled demo, so anyone can walk the whole flow without a card or a live site. Existing Square sites can be connected; Wix and Shopify are marked Coming Soon.
+**Publish website** opens a final check: the finished site at computer and phone width, with SnapStart confirming everything is ready. One more step brings up SnapStart web hosting\*, a simple monthly subscription that puts the site online and keeps it current every time the owner makes a change. For the hackathon, this step is a clearly labeled demo, so anyone can walk the whole flow without a card or a live site.
 
 <p align="center"><img src="docs/media/website.webp" alt="Recording of the website for Hearth &amp; Wick Candle Co.: the setup page, the editor with the drafted page and its design controls, scrolling the preview through the collection and the owner's story, then Publish website with the final check at computer and phone width, and the SnapStart web hosting subscription" width="900"></p>
 
@@ -211,12 +211,6 @@ Choose a platform and web address in a focused two-step setup, then open the web
 Products get photos, a price, a cost and stock. Photos are attached as each product is added, so they show up on the website right away. Options like size or scent each carry their own price and stock, and SnapStart works out the price range, totals and how much is left from each sale. Each option, like a 12 oz candle or a large-dog groom, is ordered and counted on its own. "Compare prices near you" uses web search to show what similar items sell for nearby, with a link to each.
 
 <p align="center"><img src="docs/media/products.webp" alt="Recording of Manage your products for Hearth &amp; Wick Candle Co.: Lavender Fields Candle, Cedar &amp; Ember Candle, Wild Rose Ceramic Tumbler and Garden Trio Gift Set, each with its photo, price and cost, then Compare prices near you" width="900"></p>
-
-### Connect your Square products
-
-Connect Square to import products, photos, options and selling prices into your SnapStart library. Keep Square products separate from unpublished items, review and publish changes when you're ready, and see when each product was last pushed. For description changes, SnapStart drafts the words, the owner reviews them, and approved updates are validated before being sent to Square.
-
-<p align="center"><img src="docs/media/square-products.webp" alt="Square product integration: connect an account, load products, and import Lavender Candle and Cedar Candle with photos into the product library" width="1000"></p>
 
 ### Services, priced your way
 
@@ -457,8 +451,8 @@ Requirements research has to finish inside a 300-second page, and a busy AI serv
 
 | Suite | Count | Command |
 |---|---|---|
-| Unit and integration (Vitest) | **2,003 tests** in 165 files, all passing | `npm test` |
-| End to end (Playwright) | **49 tests** in 16 specs, all passing | `npm run e2e` |
+| Unit and integration (Vitest) | **1,886 tests** in 154 files, all passing | `npm test` |
+| End to end (Playwright) | **56 tests** in 19 specs, all passing | `npm run e2e` |
 | Types | | `npm run typecheck` |
 | AI benchmark | 25 tasks, graded in code | `npm run bench` |
 | **[Requirements validation](docs/VALIDATION.md)** | 10 businesses in 10 states plus a small-town edge case, live on Meta Muse, graded against independent answer keys | `npx tsx bench/validate.ts --case <id> --live --yes` |
@@ -557,11 +551,9 @@ The production address and each preview's URLs are trusted for sign-in automatic
 Here's what's next. For everything you can use today, see [What's live today](#whats-live-today).
 
 - **Full email integration**: connect the business inbox, and customer emails become orders, quote requests and drafted replies for the owner to approve.
-- **Order connections for websites and stores**, so orders arrive in tracking from the owner's sales channels.
 - **Publishing the website SnapStart builds**, with hosting and a custom web address built in.
 - **Online payments through Stripe**, so customers can check out and pay directly on a SnapStart website.
 - **Paid ads on Facebook and Instagram**: campaigns built from the brand kit and marketing plan, with budgets, audiences and results managed in SnapStart and every ad approved by the owner before it runs.
-- **More hosting and sales platforms**, with integrations for website builders and online stores beyond Square.
 - **Custom automated workflows**, so owners can set up their own automations for everyday tasks like follow-ups, restock reminders and order updates.
 - **Product photo galleries** on the built website, straight from the owner's approved photos.
 - **Password recovery and email verification.**
@@ -572,6 +564,6 @@ SnapStart is a hackathon project with a real product's ambitions. A few features
 
 | Live today | Working demo, labeled in the app | Next up |
 |---|---|---|
-| Intake, requirements research with checked quotes, the business structure recommendation, official forms filled in and marked "Not filed", the owners' agreement, documents, brand, logo and photos, the website editor and preview, products and services, Square products, the marketing plan, social media setup, and order and job tracking | Publishing and hosting the website (the payment screen never asks for card details, and "Finish" publishes nothing), connecting a website the owner already has, and the connected sample inbox at `/email/demo` | Online payments through Stripe, paid ads, order connections from other sales channels, full email integration, custom workflows, and password recovery |
+| Intake, requirements research with checked quotes, the business structure recommendation, official forms filled in and marked "Not filed", the owners' agreement, documents, brand, logo and photos, the website editor and preview, products and services, the marketing plan, social media setup, and order and job tracking | Publishing and hosting the website (the payment screen never asks for card details, and "Finish" publishes nothing), and the connected sample inbox at `/email/demo` | Online payments through Stripe, paid ads, full email integration, custom workflows, and password recovery |
 
 Today, SnapStart takes an owner all the way to launch-ready: they know exactly what applies to them, their paperwork is filled in, and their brand and website are ready to go. Taking that first payment is next.

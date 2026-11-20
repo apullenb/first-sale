@@ -3,7 +3,7 @@ import type { BrandKit } from "@/lib/brand/types";
 import type { BusinessProfile } from "@/lib/domain";
 import { type ClaimRecords, claimConflicts, siteClaimRecords } from "@/lib/website/claims";
 import { brandAssetId } from "@/lib/website/look";
-import type { PlatformId, WebsiteContent } from "@/lib/website/types";
+import type { WebsiteContent } from "@/lib/website/types";
 import { copyOf } from "@/lib/website/words";
 import { itemFor, type SiteDesign, type SiteProduct, shows, withProducts } from "./design";
 import type { PublishCheck } from "./ready";
@@ -21,7 +21,6 @@ export interface SitePhoto {
 
 export interface SiteState {
   profile: BusinessProfile;
-  platform: PlatformId | null;
   approved: boolean;
   name: string;
   content: WebsiteContent | null;
@@ -68,7 +67,6 @@ export function publishCheck(site: SiteState): PublishCheck {
   const { brand, brandPractice } = site;
   const { content, design } = shownSite(site);
   return {
-    platform: site.platform,
     named: Boolean(site.profile.name?.trim()),
     content,
     approved: site.approved,

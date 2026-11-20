@@ -16,7 +16,7 @@ import { RunStatus } from "@/components/run-status";
 import { PRIMARY_LINK, TEXT_LINK } from "@/components/styles";
 import { Card, Chip, Note, PageHead } from "@/components/ui";
 import type { SkillArea } from "@/data/marketing-platforms";
-import { PLATFORM_DATA as WEBSITE_PLATFORMS } from "@/data/website-platforms";
+import { SNAPSTART_SITE } from "@/data/snapstart-site";
 import { getMyBrand, getMyBusiness, getMyMarketing, getMyWebsitePlan, lastMyRun, listMyDocuments, listMyJourneyMarks } from "@/lib/data/my-business";
 import { CUT_OFF_MESSAGE } from "@/lib/data/workflow-runs";
 import type { BusinessProfile } from "@/lib/domain";
@@ -86,7 +86,7 @@ function knownFacts(profile: BusinessProfile, hasLogo: boolean, website: string 
     { label: "Budget to start", value: profile.startupBudget ? BUDGET_LABELS[profile.startupBudget] : "Not given" },
     { label: "First sale by", value: profile.launchDate ? launchLabel(profile.launchDate) : "No date yet" },
     { label: "Logo", value: hasLogo ? "Chosen" : "Not chosen yet" },
-    { label: "Website", value: website ?? "Not chosen yet" },
+    { label: "Website", value: website ?? "Not started yet" },
   ].filter((fact) => fact.value);
 }
 
@@ -113,7 +113,7 @@ async function MarketingView() {
     );
   }
 
-  const known = knownFacts(business.profile, Boolean(brand), website?.platform ? WEBSITE_PLATFORMS[website.platform].name : null);
+  const known = knownFacts(business.profile, Boolean(brand), website?.content ? SNAPSTART_SITE.name : null);
   const stored = marketing?.intake ?? null;
   const intake = completeIntake(stored);
   const plan = marketing?.plan ?? null;
@@ -121,7 +121,7 @@ async function MarketingView() {
   const approvedAt = marketing?.approvedAt ?? null;
   const exclude = stored?.exclude ?? [];
   // Steps from the last approval stay until a new plan is approved; platforms ruled out since never show
-  const steps = visibleSteps(withCurrentBrandSteps(marketing?.steps ?? [], { hasLogo: Boolean(brand), hasWebsite: Boolean(website?.platform) }), exclude);
+  const steps = visibleSteps(withCurrentBrandSteps(marketing?.steps ?? [], { hasLogo: Boolean(brand), hasWebsite: Boolean(website?.content) }), exclude);
   const auto = autoDoneSteps(steps, doneFacts(brand));
   const done = doneSteps(steps, marketing?.stepsDone ?? [], auto);
   const move = marketingMove({ hasProfile: true, intake, plan, current, approved: Boolean(approvedAt), steps, done });

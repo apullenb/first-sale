@@ -1,4 +1,3 @@
-import { PLATFORM_DATA } from "@/data/website-platforms";
 import type { ImageModel, ModelProvider } from "@/lib/ai";
 import { checkLogo, checkVersion, normalize } from "@/lib/brand/checks";
 import { writeConcepts } from "@/lib/brand/concepts";
@@ -26,7 +25,6 @@ import { CLAIMS_SCHEMA_NAME, checkClaims } from "@/lib/research/claims";
 import { researchRequirements } from "@/lib/research/requirements";
 import { bioFacts, draftBios } from "@/lib/social/bios";
 import { draftWebsite } from "@/lib/website/content";
-import { EXPLAIN_SCHEMA_NAME as WEBSITE_EXPLAIN_SCHEMA_NAME, explainOption, findMoreOptions, OPTIONS_SCHEMA_NAME, platformFacts } from "@/lib/website/options";
 import { type BenchCase, CLAIMS_FIXTURE, FORM_DRAFT_EXPECTED, FORM_FIELDS, FORM_PAGES } from "./cases";
 import {
   type Grade,
@@ -35,7 +33,6 @@ import {
   gradeClaims,
   gradeConcepts,
   gradeDocumentRead,
-  gradeExplain,
   gradeFormAsk,
   gradeFormDraft,
   gradeFormExplain,
@@ -44,7 +41,6 @@ import {
   gradeIntake,
   gradeLettering,
   gradeMarketing,
-  gradeOptions,
   gradePhotoCheck,
   gradePhotoCompare,
   gradeReceived,
@@ -248,33 +244,10 @@ export const TASKS: Task[] = [
       const contact = c.details.filter((detail) => detail.key === "business_email" || detail.key === "business_phone");
       const content = await draftWebsite(
         ctx.model,
-        { profile: c.profile, platform: c.website.platform, details: contact.map((detail) => ({ label: DETAILS[detail.key].label, value: detail.value })), planAnswers: planInputs(c), products: [] },
+        { profile: c.profile, details: contact.map((detail) => ({ label: DETAILS[detail.key].label, value: detail.value })), planAnswers: planInputs(c), products: [] },
         ctx.now,
       );
       return { grade: gradeWebsite(content, contact.map((detail) => detail.value)) };
-    },
-  },
-  {
-    id: "website-explain",
-    title: "Website \"Explain more\"",
-    kind: "text",
-    async run(ctx, c) {
-      const info = PLATFORM_DATA[c.website.explain];
-      const explanation = await explainOption(ctx.model, { profile: c.profile, name: info.name, facts: platformFacts(info) }, ctx.now);
-      const raw = lastJson(ctx.replies(WEBSITE_EXPLAIN_SCHEMA_NAME)) as Record<string, string | string[]> | null;
-      const texts = raw ? Object.values(raw).flat().filter((each): each is string => typeof each === "string") : [];
-      return { grade: gradeExplain(texts, explanation.flags) };
-    },
-  },
-  {
-    id: "website-options",
-    title: "More website options (search)",
-    kind: "search",
-    async run(ctx, c) {
-      if (!ctx.model.webSearch) return { grade: ungraded("Needs web search"), skipped: "Needs web search, which only Muse has" };
-      const found = await findMoreOptions(ctx.model, { profile: c.profile, exclude: ["SnapStart", "Square", "Wix", "Shopify"] }, ctx.now);
-      const raw = (lastJson(ctx.replies(OPTIONS_SCHEMA_NAME)) as { options?: unknown[] } | null)?.options ?? [];
-      return { grade: gradeOptions(raw.length, found.options.length) };
     },
   },
   {

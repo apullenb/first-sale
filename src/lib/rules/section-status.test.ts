@@ -27,7 +27,6 @@ const facts = (overrides: Partial<JourneyFacts> = {}): JourneyFacts => ({
   logoChosen: false,
   brandDescribed: false,
   websiteFinished: false,
-  websiteConnected: false,
   products: 0,
   marketingApproved: false,
   socialPlatforms: [],
@@ -149,7 +148,7 @@ describe("sidebarStatus", () => {
   });
 
   it("counts a brand step done when made here or marked as already done", () => {
-    const status = sidebarStatus(facts({ logoChosen: true, products: 2, marks: new Set(["brand", "website", "marketing", "social"]) }));
+    const status = sidebarStatus(facts({ logoChosen: true, websiteFinished: true, products: 2, marks: new Set(["brand", "marketing", "social"]) }));
     expect(BRAND.map((href) => status[href].state)).toEqual(["done", "done", "done", "done", "done", "done"]);
     expect(sectionState(status, BRAND)).toBe("done");
   });
@@ -160,11 +159,10 @@ describe("sidebarStatus", () => {
     expect(sidebarStatus(facts({ products: 1, productsTitle: "Manage your services" }))["/products"]).toMatchObject({ state: "done", title: "Manage your services" });
   });
 
-  it("counts the website done after the demo finish, a connected site or the already-have mark", () => {
+  it("counts the website done after the demo finish", () => {
     expect(sidebarStatus(facts())["/website"].state).toBe("todo");
     expect(sidebarStatus(facts({ websiteFinished: true }))["/website"].state).toBe("done");
-    expect(sidebarStatus(facts({ websiteConnected: true }))["/website"].state).toBe("done");
-    expect(sidebarStatus(facts({ marks: new Set(["website"]) }))["/website"].state).toBe("done");
+    expect(sidebarStatus(facts({ marks: new Set(["website"]) }))["/website"].state).toBe("todo");
   });
 
   it("counts Build your brand done once the owner approves their brand description", () => {

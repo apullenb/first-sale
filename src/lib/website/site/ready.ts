@@ -1,12 +1,11 @@
 import { placeholderCount } from "@/lib/website/words";
-import type { PlatformId, WebsiteContent } from "@/lib/website/types";
+import type { WebsiteContent } from "@/lib/website/types";
 import { buyLinkProblem, itemFor, type SiteDesign, shows } from "./design";
 
 // Plain rules for whether the site SnapStart builds can be finished (a demo: nothing goes online).
 // Blockers stop the finish; notes are shown, not enforced.
 
 export interface PublishCheck {
-  platform: PlatformId | null;
   // The owner gave the business a name; the site shows it everywhere
   named: boolean;
   content: WebsiteContent | null;
@@ -31,13 +30,11 @@ export function publishReadiness(check: PublishCheck): Readiness {
   const blockers: string[] = [];
   const notes: string[] = [];
 
-  if (check.platform !== "first_sale") blockers.push("Choose “SnapStart site” in step 1 to finish it here.");
   if (!check.named) blockers.push("Give your business a name in your answers first.");
   if (!content) {
     blockers.push("Build a draft or add page content in the website editor.");
     return { blockers, notes };
   }
-  if (content.platform !== "first_sale") blockers.push("Your words were written for another platform. Rebuild your draft in the website editor.");
   const left = placeholderCount(content);
   if (left) blockers.push(`Fill in or delete ${left} [bracketed] ${left === 1 ? "note" : "notes"} in Page content.`);
   if (!check.approved) blockers.push("Approve your words in Page content.");

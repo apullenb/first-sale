@@ -6,7 +6,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import type { ActionResult } from "@/app/(app)/business/actions";
 import { PLATFORM_DATA } from "@/data/marketing-platforms";
-import { PLATFORM_DATA as WEBSITE_PLATFORMS } from "@/data/website-platforms";
+import { SNAPSTART_SITE } from "@/data/snapstart-site";
 import { getModel } from "@/lib/ai";
 import type { MarketingRecord } from "@/lib/data/marketing";
 import { createMyDocument, getMyBrand, getMyBrandState, getMyBusiness, getMyMarketing, getMyPaperwork, getMyWebsitePlan, listMyDocuments, listMyPhotoLibrary, listMyProducts, myAiKey, updateMyDocument, updateMyMarketing } from "@/lib/data/my-business";
@@ -38,7 +38,7 @@ const PLAN_ANSWERS = ["customers", "different", "prices", "pricing", "sales_goal
 // What the owner already made in SnapStart, which shapes the steps
 async function stepContext() {
   const [brand, website, photos] = await Promise.all([getMyBrand(), getMyWebsitePlan(), listMyPhotoLibrary()]);
-  const context: StepContext = { hasLogo: Boolean(brand), hasWebsite: Boolean(website?.platform), approvedPhotos: photos.length };
+  const context: StepContext = { hasLogo: Boolean(brand), hasWebsite: Boolean(website?.content), approvedPhotos: photos.length };
   return { brand, website, context };
 }
 
@@ -61,8 +61,8 @@ async function gatherFacts(intake: MarketingIntake): Promise<Omit<MarketingFacts
             hasLogo: Boolean(brand),
           }
         : null,
-    website: website?.platform
-      ? { platform: WEBSITE_PLATFORMS[website.platform].name, domain: website.domain, wordsApproved: Boolean(website.contentApprovedAt) }
+    website: website?.content
+      ? { platform: SNAPSTART_SITE.name, domain: website.domain, wordsApproved: Boolean(website.contentApprovedAt) }
       : null,
     approvedPhotos: context.approvedPhotos,
     startup: required.length ? { done: required.filter((step) => step.status === "done").length, total: required.length } : null,

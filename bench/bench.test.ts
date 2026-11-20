@@ -14,7 +14,6 @@ import {
   gradeBusinessPlan,
   gradeClaims,
   gradeDocumentRead,
-  gradeExplain,
   gradeFormDraft,
   gradeInsights,
   gradeIntake,
@@ -237,9 +236,7 @@ describe("graders", () => {
 
   it("flags numbers, money, contact details and ID numbers the inputs don't contain", () => {
     expect(gradeBusinessPlan([{ key: "money", heading: "", body: "", flags: ["Check “$5,000”"] }, { key: "summary", heading: "", body: "", flags: [] }], 10).checks).toMatchObject({ sectionsWritten: 0.2, sectionsWithoutUnknownNumbers: 0.5, unknownNumbers: 1 });
-    expect(gradeExplain(["It costs $29 a month.", "Easy to use."], []).checks).toMatchObject({ noMoneyInReply: false, partsWithMoney: 1 });
-    expect(gradeExplain(["Easy to use."], []).score).toBe(1);
-    const copy = { headline: "", subheadline: "", intro: "Call 512-555-0199.", about: "", offerings: [], howToBuy: "", contact: "hello@risebakery.example", faq: [{ question: "q", answer: "a" }, { question: "q", answer: "a" }, { question: "q", answer: "a" }], seoTitle: "", seoDescription: "", flags: [], platform: "square" as const, generatedAt: "", simulated: false };
+    const copy = { headline: "", subheadline: "", intro: "Call 512-555-0199.", about: "", offerings: [], howToBuy: "", contact: "hello@risebakery.example", faq: [{ question: "q", answer: "a" }, { question: "q", answer: "a" }, { question: "q", answer: "a" }], seoTitle: "", seoDescription: "", flags: [], generatedAt: "", simulated: false };
     expect(gradeWebsite(copy, ["hello@risebakery.example"]).checks).toMatchObject({ noInventedContact: false, faqThreeToSix: true });
     const guide = {
       purpose: "",

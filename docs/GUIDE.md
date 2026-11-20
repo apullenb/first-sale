@@ -209,7 +209,7 @@ It also drafts a business plan from the owner's answers. Numbers the owner didn'
    - What they’ve done for marketing so far.
 
    What SnapStart already knows (name, what they sell and how, where, budget, launch date, logo, website) isn’t asked again. Answers are saved per business and can be changed later.
-2. **Plan.** Muse Spark reads the business answers, the business plan’s customer, difference, price and monthly-goal answers, the brand brief, the website choice, approved photos and startup plan progress. It drafts goals, who to reach, platforms with reasons and how often, things to post about, a weekly rhythm and first actions, behind a progress screen that ticks off each part. Code then checks the draft (`checkPlan` in `src/lib/rules/marketing.ts`):
+2. **Plan.** Muse Spark reads the business answers, the business plan’s customer, difference, price and monthly-goal answers, the brand brief, the website draft, approved photos and startup plan progress. It drafts goals, who to reach, platforms with reasons and how often, things to post about, a weekly rhythm and first actions, behind a progress screen that ticks off each part. Code then checks the draft (`checkPlan` in `src/lib/rules/marketing.ts`):
    - Platforms the owner ruled out are removed, along with every sentence that names them (plurals and other names, like “IG”, too).
    - Platforms they didn’t pick stay only as up to two suggestions, and every one they picked gets a place. If they picked none, the top suggestion leads.
    - One platform always leads, and someone new to social media gets only one.
@@ -326,61 +326,31 @@ Limits: 20 rounds of ideas, 120 files, and 250 MB per business. The owner can re
 
 ## Website
 
-On the Website page, owners learn the five pieces of being online, compare four packages in the same format, pick one, choose a web address and approve the words for each page. With a SnapStart site, SnapStart builds the site from their choices and shows it live; building and hosting are a demo for now. For Square, Wix or Shopify, it gives click-by-click steps with everything ready to paste.
+SnapStart builds and hosts each owner's site; it doesn't connect to other site builders or stores. On the Website page, owners pick a web address, build a draft, then design, check and publish it. Hosting is a demo for now.
 
-1. **New to websites?** Web address, hosting, website builder, online store and checkout (a payment provider takes the card, keeps a fee and pays the rest to the owner) and business email (separate from the web address; sometimes in a hosting package, often an add-on from the company that sold the address). Each term has its own icon, used again on every package.
-2. **Choose a package.** Four packages (`src/data/website-platforms.ts`, with sources and the dates checked):
-   - **SnapStart site**: SnapStart builds and hosts it. Its price is the `SNAPSTART_SITE_MONTHLY_USD` placeholder ($15 a month), labeled "Demo price".
-   - **Square, Wix and Shopify**, priced from each company's own pages.
-
-   Every card has the same parts:
-   - the five terms, each marked Included, Extra cost or Not included with a short note (`src/lib/website/terms.ts`, code over structured platform data);
-   - folding sections: what you get, what you do yourself, things to know;
-   - a cost summary (`src/lib/website/costs.ts`). Every package is priced for the same need: the cheapest plan with the owner's own web address and card payments (Square Plus, Wix Core, Shopify Basic), with that plan's own card fee. It lists the plan with its billing ("$29 a month, billed yearly ($348)", plus month-to-month as its own line where the vendor gives it), each extra as a line, then a monthly and first-year total. Each line says whether it's in the total. Card fees, prices that aren't checked and prices without a stated period (Square's web address) are left out and named, never guessed.
-
-   Code (`src/lib/website/recommend.ts`) recommends one package, with "Explain why":
-   - Services only: the SnapStart site.
-   - In person or at markets: Square.
-   - Mostly online with a budget: Shopify.
-
-   Once a package is chosen, the comparison folds away behind a one-line summary.
-3. **Demo payment.** Choosing the SnapStart site opens a payment screen marked "For demo purposes only. No payment is taken." It shows no card field to type in. Close leaves nothing chosen; "Continue (demo)" picks the package.
-4. **Explain more.** Muse Spark explains one option for this owner, from that card's facts with every price taken out. It's told not to give amounts of money, and code drops any sentence that has one; "Your first year" is written by code from the cost summary. Other numbers that aren't in the facts are flagged. An explanation is kept until the card's facts change. Step instructions aren't facts, so changing them doesn't redo explanations.
-5. **Find more options.** Only when the owner asks, Muse searches the web for other builders. Code keeps an option only if its website is among the results and carries its name. Prices, other numbers and money words ("free", "no fees") stay only if they appear in that option's own sources.
-6. **Web address.** Ideas come from the business name and town. Any .com or .net can be checked against the official registry (Verisign RDAP). "Not registered yet" is a snapshot, not a promise. Checks are limited per owner, so the shared registry isn't flooded.
-7. **Words.** Muse Spark drafts each page from:
+1. **Web address.** Ideas come from the business name and town. Any .com or .net can be checked against the official registry (Verisign RDAP). "Not registered yet" is a snapshot, not a promise. Checks are limited per owner, so the shared registry isn't flooded. With SnapStart hosting, the address is included and set up for the owner.
+2. **Build it for me, or start blank.** "Build it for me" drafts the words with Muse Spark and designs a theme from the saved brand, as one `website_copy` job through `runWorkflow`. "Start from a blank page" opens the editor with just the business name.
+3. **Words.** Muse Spark drafts each page from:
    - the intake answers;
    - the business email, phone and purpose;
    - the business plan's answers about customers, what sets the business apart, and prices.
 
-   Owner names, addresses, costs and funding are never sent. Numbers the owner didn't give are flagged, and missing facts become [bracketed] notes. The owner edits and approves the words, and approving saves a PDF of them to Documents.
-8. **Design and preview** (SnapStart site). A live preview in a sandboxed iframe. The page is one plain HTML file from `src/lib/website/site/render.ts`:
+   Owner names, addresses, costs and funding are never sent. Numbers the owner didn't give are flagged, and missing facts become [bracketed] notes. Price and ordering claims are checked against saved prices and answers (`src/lib/website/claims.ts`). The owner edits and approves the words, and approving saves a PDF of them to Documents.
+4. **Design and preview.** A live preview in a sandboxed iframe. The page is one plain HTML file from `src/lib/website/site/render.ts`:
    - no scripts;
    - a Content-Security-Policy that blocks outside requests and form posts;
    - every piece of text escaped.
 
-   The owner picks a look (Clean, Bold or Warm), a main color from the brand kit or any color, and which parts show. They can show the logo and header picture, and email and call buttons built from their saved business details. Products saved on Add your products join the drafted items, with their prices, unless turned off. For each item, they can set a price, an approved product photo and a buy link. The preview shows the site at computer and phone width, and marks [bracketed] notes in yellow.
+   The owner picks a theme from the brand, colors, type and which parts show, and can refine the theme with AI. Products saved on Add your products join the drafted items, with their prices, unless turned off. For each item, they can set a price, an approved product photo and a buy link (any https payment link they made themselves). The preview shows the site at computer and phone width, and marks [bracketed] notes in yellow.
    - Prices show only when the owner types them or saved them as a product.
-   - Buy links must be https. Links that aren't Stripe or Square get a "make sure it's yours" note.
+   - Buy links must be https, with no user name or password.
    - Choices are saved as the plan's `design`.
-9. **Finish (demo).** Checks in `src/lib/website/site/ready.ts` must pass: the words are approved, written for this site and have no [bracketed] notes; buy links are valid; there's a way to get in touch. Practice logos and photos are noted, since nothing goes online. The server checks the site is still the version on screen (`siteSignature`), then records `finished`. The page says "Your site is ready (demo, not published online)". Nothing is uploaded or deployed. Drafting, changing or unapproving the words, or saving a changed design, clears the finish (`src/lib/website/site/finish.ts`), and the sidebar counts it only while the words are approved.
-10. **What only the owner can do.** Each platform's steps (checked in each vendor's help on 2026-10-28) have:
-    - where to click, with menus and buttons named as the help names them;
-    - a "Take me there" link to that page of the dashboard;
-    - a help link;
-    - the owner's own business name, search title and description, page words, questions, brand colors, logo, site icon, items with prices and photos, and DNS records for their web address, ready to copy or download.
+5. **Publish.** A final check of the site at computer and phone width, then SnapStart web hosting at the `SNAPSTART_SITE_MONTHLY_USD` placeholder ($15 a month, `src/data/snapstart-site.ts`), labeled "Demo price". The payment screen is marked for demo purposes and never asks for card details.
+6. **Finish (demo).** Checks in `src/lib/website/site/ready.ts` must pass: the words are approved and have no [bracketed] notes; buy links are valid; there's a way to get in touch. Practice logos and photos are noted, since nothing goes online. The server checks the site is still the version on screen (`siteSignature`), then records `finished`. The page says "Your site is ready (demo, not published online)". Nothing is uploaded or deployed. Drafting, changing or unapproving the words, or saving a changed design, clears the finish (`src/lib/website/site/finish.ts`).
 
-    Square shows its DNS records per site, so the step says where to find them. For the SnapStart site, an optional fold covers Stripe or Square payment links for Buy buttons.
-11. **I already have a website.** The owner picks where it's built (Square, Wix, Shopify or another builder) and types its address. "Connect (demo)" records it as `existingSite` and shows "Connected (demo)"; nothing reaches the site, and no password, key or token is ever asked for. "I don't want to connect it" just records the address as the step's "already have" mark.
+The step counts as done after the demo finish, while the words stay approved (`src/lib/rules/section-status.ts`).
 
-The step counts as done after the demo finish, a connected existing site, or the "already have" mark (`src/lib/rules/section-status.ts`). Words written for one platform must be drafted again before approving if the owner switches platforms. Prices change, so each card shows the date they were checked.
-
-**Practice mode:**
-- The words are a fill-in-the-blanks template.
-- "Explain more" restates the card's facts.
-- "Find more options" says it needs the AI service.
-
-Each is labeled. The payment screen, finish and connection are labeled as demos in every mode.
+**Practice mode:** the words are a fill-in-the-blanks template, labeled as practice. The payment screen and finish are labeled as demos in every mode.
 
 ## AI models
 

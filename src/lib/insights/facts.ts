@@ -1,11 +1,9 @@
 import { createHash } from "node:crypto";
-import { PLATFORM_DATA } from "@/data/website-platforms";
 import { DETAILS, type DetailKey, displayDetail } from "@/lib/details";
 import { knownNumbers, PLAN_ANSWER_LABELS } from "@/lib/documents/business-plan";
 import type { BusinessProfile, TaskStatus } from "@/lib/domain";
 import { formatLaunchDate, profileToAnswers, summarize } from "@/lib/intake/answers";
 import { STATUS_LABELS, type RequirementStatus } from "@/lib/research/applicability";
-import type { PlatformId } from "@/lib/website/types";
 import { FACT_AREAS, type FactArea, type InsightFeedback } from "./types";
 
 // Everything SnapStart knows that helps with feedback. Owner names, addresses, emails and phone numbers stay out.
@@ -18,7 +16,7 @@ export interface InsightInputs {
   steps: { id: string; key: string; title: string; status: TaskStatus; timing: "before_selling" | "later"; optional: boolean; mayApply: boolean }[];
   planAnswers: { question: string; answer: string }[];
   brand: { story: string; feel: string[]; tagline: string; customers: string; logoChosen: boolean; colors: string[] } | null;
-  website: { platform: string | null; domain: string | null; words: "not drafted" | "drafted" | "approved"; setupStepsDone: number } | null;
+  website: { domain: string | null; words: "not drafted" | "drafted" | "approved" } | null;
   approvedPhotos: number;
 }
 
@@ -44,7 +42,7 @@ export interface InsightSources {
   planInputs: Record<string, string> | null;
   brand: { brief: { story: string; storyApproved: boolean; vibes: readonly string[]; tagline: string; customers: string } | null; chosenLogoId: string | null } | null;
   brandColors: readonly { name: string }[];
-  website: { platform: PlatformId | null; domain: string | null; content: unknown; contentApprovedAt: Date | null; setupDone: readonly string[] } | null;
+  website: { domain: string | null; content: unknown; contentApprovedAt: Date | null } | null;
   approvedPhotos: number;
 }
 
@@ -102,10 +100,8 @@ export function buildInputs(sources: InsightSources): InsightInputs {
         : null,
     website: website
       ? {
-          platform: website.platform ? PLATFORM_DATA[website.platform].name : null,
           domain: website.domain,
           words: website.contentApprovedAt ? "approved" : website.content ? "drafted" : "not drafted",
-          setupStepsDone: website.setupDone.length,
         }
       : null,
     approvedPhotos: sources.approvedPhotos,
@@ -175,7 +171,6 @@ export function appNumbers(inputs: InsightInputs, today: Date): Set<string> {
     inputs.approvedPhotos,
     inputs.research?.requirements.length,
     inputs.research?.openQuestions,
-    inputs.website?.setupStepsDone,
   ];
   return new Set(values.flatMap((value) => (typeof value === "number" ? [String(Math.abs(value))] : [])));
 }

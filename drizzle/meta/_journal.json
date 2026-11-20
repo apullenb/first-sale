@@ -239,6 +239,13 @@
       "when": 1793852270391,
       "tag": "0033_awesome_mauler",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1795198793801,
+      "tag": "0034_remove_integrations",
+      "breakpoints": true
     }
   ]
 }

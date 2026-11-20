@@ -13,7 +13,7 @@ async function markHave(page: Page, path: string, label: string) {
 }
 
 test.describe("sidebar and Today", () => {
-  test("groomer: “I already have this” on every brand step finishes the section", async ({ browser }) => {
+  test("groomer: “I already have this” counts each brand step, and the website stays to build", async ({ browser }) => {
     const { page } = await newOwner(browser, groomer);
     const nav = sidebar(page);
     await expect(nav.getByRole("link", { name: "Build your brand 0 of 6 steps done" })).toBeVisible();
@@ -24,23 +24,15 @@ test.describe("sidebar and Today", () => {
     await markHave(page, "/products", "My services are already listed somewhere");
     await markHave(page, "/marketing", "I already have a marketing plan");
     await markHave(page, "/social", "I already have my social media set up");
+    await expect(nav.getByRole("link", { name: "Build your brand 5 of 6 steps done" })).toBeVisible();
 
+    // The website is built here, so it has no “I already have this”
     await open(page, "/website");
-    await page.getByRole("button", { name: "Choose Square", exact: true }).click();
-    await page.getByRole("region", { name: "Connect the website you already have" }).getByRole("button", { name: "I don’t want to connect it" }).click();
-    await expect(page.getByText("You already have a website.")).toBeVisible();
-
-    // The last one finishes the section: a check, and the DONE stamp
-    await expect(page.getByRole("status").filter({ hasText: /^Done: / })).toBeAttached();
-    await expect(nav.getByRole("link", { name: /^Build your brand , all done/ })).toBeVisible();
-    for (const step of ["Build your brand", "Create your logo", "Create your website", "Add your services", "Create your marketing plan", "Set up social media"]) {
+    await expect(page.getByRole("button", { name: /I already have/ })).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: /^Create your website , done/ })).toHaveCount(0);
+    for (const step of ["Build your brand", "Create your logo", "Add your services", "Create your marketing plan", "Set up social media"]) {
       await expect(nav.getByRole("link", { name: new RegExp(`^${step} , done`) })).toBeVisible();
     }
-
-    // Then on to the next section
-    await open(page, "/build-your-brand");
-    await page.getByRole("link", { name: "Move on to running your business" }).click();
-    await page.waitForURL("**/run");
   });
 
   test("tacos: Today without a launch date, and section toggles", async ({ browser }) => {

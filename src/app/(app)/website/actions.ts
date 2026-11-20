@@ -29,8 +29,8 @@ import { OwnerFacingError } from "@/lib/errors";
 import { claimConflicts } from "@/lib/website/claims";
 import { copyFlags, copyOf, draftWebsite, factsMessage, websiteCopySchema } from "@/lib/website/content";
 import { checkDomain, normalizeDomain } from "@/lib/website/domains";
-import { PLATFORMS, type WebsiteContent } from "@/lib/website/types";
-import { PLATFORM_DATA } from "@/data/website-platforms";
+import type { WebsiteContent } from "@/lib/website/types";
+import { SNAPSTART_SITE } from "@/data/snapstart-site";
 import { finishStands } from "@/lib/website/site/finish";
 import { claimRecords } from "@/lib/website/site/check";
 import { loadSite } from "./site-data";
@@ -38,18 +38,6 @@ import { runWorkflow } from "@/lib/workflow-runner";
 import { optionsSummary, priceLabel } from "@/lib/rules/products";
 
 const NO_BUSINESS = "Tell us about your business first.";
-
-export async function choosePlatformAction(platform: unknown): Promise<ActionResult> {
-  if (await isDemoSession()) return DEMO_REFUSAL;
-  const parsed = z.enum(PLATFORMS).nullable().safeParse(platform);
-  if (!parsed.success) return { ok: false, message: "Pick one of the options." };
-  if (parsed.data === "wix" || parsed.data === "shopify") return { ok: false, message: "This option is coming soon. Choose SnapStart or Square." };
-  // A demo finish belongs to the SnapStart site
-  const patch = parsed.data === "first_sale" ? { platform: parsed.data } : { platform: parsed.data, finished: null };
-  if (!(await saveMyWebsitePlan(patch))) return { ok: false, message: NO_BUSINESS };
-  refresh();
-  return { ok: true, value: null };
-}
 
 // Per owner, so the shared registry doesn't throttle everyone's checks
 const RECHECK_AFTER_MS = 10 * 60_000;
@@ -139,16 +127,14 @@ export async function draftWebsiteAction(): Promise<ActionResult> {
   if (await isDemoSession()) return DEMO_REFUSAL;
   const [business, plan] = await Promise.all([getMyBusiness(), getMyWebsitePlan()]);
   if (!business?.profile) return { ok: false, message: NO_BUSINESS };
-  if (!plan?.platform) return { ok: false, message: "Pick where you’ll build your site first." };
   const profile = business.profile;
-  const platform = plan.platform;
 
   const result = await runWorkflow("website_copy", null, async () => {
-    const facts = { profile, platform, details: await publicDetails(), planAnswers: await planAnswers(), products: await siteProducts() };
+    const facts = { profile, details: await publicDetails(), planAnswers: await planAnswers(), products: await siteProducts() };
     const content = await draftWebsite(getModel(), facts, new Date(), await myAiKey());
     // New words need approving and finishing again
     if (!(await saveMyWebsitePlan({ content, contentApprovedAt: null, finished: null }))) throw new OwnerFacingError(NO_BUSINESS);
-    if (platform === "first_sale" && !plan.design?.theme) {
+    if (!plan?.design?.theme) {
       const site = await loadSite();
       if (site) {
         const proposal = await designBrandTheme(getWebsiteDesignModel(), await themeFacts(site, "Create a complete website direction from my saved brand."), await myAiKey());
@@ -164,14 +150,14 @@ export async function draftWebsiteAction(): Promise<ActionResult> {
 export async function startWebsiteCopyAction(): Promise<ActionResult> {
   if (await isDemoSession()) return DEMO_REFUSAL;
   const [business, plan] = await Promise.all([getMyBusiness(), getMyWebsitePlan()]);
-  if (!business?.profile || !plan?.platform) return { ok: false, message: "Choose a website option first." };
-  if (plan.content?.platform === plan.platform) return { ok: false, message: "Your website draft is ready to edit." };
+  if (!business?.profile) return { ok: false, message: NO_BUSINESS };
+  if (plan?.content) return { ok: false, message: "Your website draft is ready to edit." };
   const content: WebsiteContent = {
     headline: (business.profile.name ?? "").slice(0, 80), subheadline: "", intro: "", about: "", offerings: [],
     howToBuy: "", contact: "", faq: [], seoTitle: (business.profile.name ?? "").slice(0, 60), seoDescription: "",
-    flags: [], platform: plan.platform, generatedAt: new Date().toISOString(), simulated: false,
+    flags: [], generatedAt: new Date().toISOString(), simulated: false,
   };
-  const saved = await updateMyWebsitePlan((current) => (!current?.content || current.content.platform !== current.platform) && current?.platform === plan.platform ? { content, contentApprovedAt: null, finished: null } : null);
+  const saved = await updateMyWebsitePlan((current) => current?.content ? null : { content, contentApprovedAt: null, finished: null });
   if (saved === "no_business") return { ok: false, message: NO_BUSINESS };
   refresh();
   return { ok: true, value: null };
@@ -192,7 +178,7 @@ export async function saveWebsiteCopyAction(input: unknown): Promise<ActionResul
 
   // A flagged number stays flagged until it's changed or removed
   const known = knownNumbers(
-    factsMessage({ profile: business.profile, platform: plan.content.platform, details: await publicDetails(), planAnswers: await planAnswers(), products: await siteProducts() }),
+    factsMessage({ profile: business.profile, details: await publicDetails(), planAnswers: await planAnswers(), products: await siteProducts() }),
   );
   // Price and ordering claims that disagree with saved prices or answers wait for the owner to settle
   if (parsed.data.approve) {
@@ -204,12 +190,11 @@ export async function saveWebsiteCopyAction(input: unknown): Promise<ActionResul
   const now = new Date();
   const content = { ...plan.content, ...copy, flags };
   const approvedAt = parsed.data.approve ? now : null;
-  // Checked again under the lock, so a draft or platform change made meanwhile isn't overwritten
+  // Checked again under the lock, so a draft made meanwhile isn't overwritten
   let problem = null as string | null;
   const saved = await updateMyWebsitePlan((latest) => {
     const before = latest?.content;
     if (!latest || before?.generatedAt !== parsed.data.draftedAt) problem = "Your words were drafted again since this page loaded. Reload the page to see them.";
-    else if (approvedAt && latest.platform !== content.platform) problem = "These words were written for a different platform. Draft them again before approving.";
     if (problem || !latest || !before) return null;
     // Changed or unapproved words need finishing again
     const stands = finishStands({ copy: copyOf(before), approved: Boolean(latest.contentApprovedAt), design: null }, { copy, approved: Boolean(approvedAt), design: null });
@@ -231,7 +216,7 @@ export async function saveWebsiteCopyAction(input: unknown): Promise<ActionResul
 }
 
 async function saveWebsitePdf(content: WebsiteContent, now: Date): Promise<ActionResult> {
-  const bytes = await websitePdf(content, PLATFORM_DATA[content.platform].name, now);
+  const bytes = await websitePdf(content, SNAPSTART_SITE.name, now);
   const title = `Website words${content.simulated ? " (practice)" : ""}`;
   const existing = (await listMyDocuments()).find((doc) => doc.generatedKind === "website_copy");
   if (existing) {
@@ -259,10 +244,10 @@ async function saveWebsitePdf(content: WebsiteContent, now: Date): Promise<Actio
   return { ok: true, value: null };
 }
 
-async function websitePdf(content: WebsiteContent, platformName: string, now: Date) {
+async function websitePdf(content: WebsiteContent, siteName: string, now: Date) {
   return writePdf({
     title: "Your website words",
-    subtitle: `Approved ${now.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })} · for ${platformName}`,
+    subtitle: `Approved ${now.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })} · for ${siteName}`,
     notice: content.simulated ? "Practice draft: written from your answers by SnapStart, not by the AI service." : undefined,
     blocks: [
       { heading: "Home page", paragraphs: [content.headline, content.subheadline, content.intro] },
@@ -277,36 +262,15 @@ async function websitePdf(content: WebsiteContent, platformName: string, now: Da
   });
 }
 
-const stepSchema = z.object({ key: z.string().max(60), done: z.boolean() });
-
-export async function setSetupStepAction(input: unknown): Promise<ActionResult> {
-  if (await isDemoSession()) return DEMO_REFUSAL;
-  const parsed = stepSchema.safeParse(input);
-  const plan = await getMyWebsitePlan();
-  const platform = plan?.platform;
-  if (!parsed.success || !platform || !PLATFORM_DATA[platform].setupSteps.some((step) => step.key === parsed.data.key)) {
-    return { ok: false, message: "That step wasn’t found. Reload the page and try again." };
-  }
-  const { key, done } = parsed.data;
-  const saved = await updateMyWebsitePlan((latest) => {
-    const steps = new Set(latest?.setupDone ?? []);
-    if (done) steps.add(key);
-    else steps.delete(key);
-    return { setupDone: [...steps] };
-  });
-  if (saved === "no_business") return { ok: false, message: NO_BUSINESS };
-  refresh();
-  return { ok: true, value: null };
-}
-
 export async function buildWebsiteAction(): Promise<ActionResult> {
   if (await isDemoSession()) return DEMO_REFUSAL;
   const site = await loadSite();
-  if (!site?.plan || site.platform !== "first_sale") return { ok: false, message: "Choose a SnapStart website first." };
-  const revision = site.plan.updatedAt.toISOString();
+  if (!site) return { ok: false, message: NO_BUSINESS };
+  // Null until the first save creates the plan
+  const revision = site.plan?.updatedAt.toISOString() ?? null;
   const result = await runWorkflow("website_copy", null, async () => {
     const designFacts = await themeFacts(site, "Build a complete, distinctive website for this business from the saved brand, real products and available images.");
-    const facts = { profile: site.profile, platform: "first_sale" as const, details: await publicDetails(), planAnswers: await planAnswers(), products: await siteProducts(), brand: designFacts.brief };
+    const facts = { profile: site.profile, details: await publicDetails(), planAnswers: await planAnswers(), products: await siteProducts(), brand: designFacts.brief };
     const content = await draftWebsite(getModel(), facts, new Date(), await myAiKey());
     const proposal = await designBrandTheme(getWebsiteDesignModel(), { ...designFacts, currentCopy: copyOf(content) }, await myAiKey());
     const copy = { ...content, ...(proposal.heroCopy ?? {}) };
@@ -314,7 +278,7 @@ export async function buildWebsiteAction(): Promise<ActionResult> {
     const design = { ...defaultDesign(proposal.theme.accent), theme: proposal.theme, heroImage: image ? { photoId: image.photoId, versionId: image.id } : null, showHero: Boolean(image) };
     let stale = false;
     const saved = await updateMyWebsitePlan((latest) => {
-      if (!latest || latest.platform !== "first_sale" || latest.updatedAt.toISOString() !== revision) { stale = true; return null; }
+      if ((latest?.updatedAt.toISOString() ?? null) !== revision) { stale = true; return null; }
       return { content: copy, design, contentApprovedAt: null, finished: null };
     });
     if (saved === "no_business") throw new OwnerFacingError(NO_BUSINESS);

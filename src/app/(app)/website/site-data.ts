@@ -15,7 +15,7 @@ export { publishCheck, siteSignature } from "@/lib/website/site/check";
 // The saved site as visitors would see it, for previews in the app
 export function sitePreviewHtml(site: LoadedSite): string | null {
   const shown = shownSite(site);
-  if (!shown.content || site.platform !== "first_sale") return null;
+  if (!shown.content) return null;
   const logo = siteLogo(site.brand?.logos.primary ?? null);
   const hero = site.brand?.images.websiteHero ?? null;
   return renderSite({ name: site.name, copy: shown.content, design: shown.design, images: { logo: logo ? { ...logo, src: logo.url } : null, hero: hero ? { ...hero, src: hero.url } : null, favicon: null, photos: Object.fromEntries(site.library.map((image) => [image.id, image])) }, contact: site.contact, year: site.year, highlightNotes: false, anchorBase: "about:srcdoc" });
@@ -77,7 +77,6 @@ export async function loadSite(): Promise<LoadedSite | null> {
   return {
     profile: business.profile,
     plan,
-    platform: plan?.platform ?? null,
     approved: Boolean(plan?.contentApprovedAt),
     name: displayName(business.profile),
     content: plan?.content ?? null,
