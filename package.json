@@ -5,7 +5,7 @@
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/check-migrations.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
@@ -14,6 +14,7 @@
     "bench": "tsx bench/run.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:migrate:prod": "node -e \"const {loadEnvConfig}=require('@next/env');loadEnvConfig(process.cwd());const u=process.env.PRODUCTION_DATABASE_URL;if(!u){console.error('PRODUCTION_DATABASE_URL not set');process.exit(1)}require('child_process').execSync('drizzle-kit migrate',{stdio:'inherit',env:{...process.env,DATABASE_URL:u}})\"",
     "e2e": "playwright test"
   },
   "dependencies": {

@@ -539,7 +539,7 @@ SnapStart runs on **Vercel** with **Neon** Postgres.
 
 1. Create the database and set `DATABASE_URL`.
 2. Set `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (the production address), `AI_PROVIDER=muse` and `MUSE_API_KEY`.
-3. Run `DATABASE_URL=… npm run db:migrate` before the first deploy and after each schema change.
+3. Local work uses the Neon `dev` branch (`DATABASE_URL` in `.env.local`). Migrate production with `npm run db:migrate:prod` (reads `PRODUCTION_DATABASE_URL`) before the first deploy and after each schema change.
 4. Research and form reading can take a few minutes, so those pages allow up to 300 seconds (`maxDuration`).
 
 The production address and each preview's URLs are trusted for sign-in automatically. More in [docs/GUIDE.md](docs/GUIDE.md#deploying-vercel).

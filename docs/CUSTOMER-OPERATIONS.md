@@ -48,7 +48,7 @@ Catalog lines use saved prices and exact options; confirmation takes stock in on
 5. In the same Settings tab, set the **Webhook URL** to `https://USER:PASSWORD@snapstartkit.vercel.app/api/email/inbound`, with the two values from step 4.
 6. Leave **Include raw email content in JSON payload** off.
 7. Save. Postmark's check button sends a sample email; it gets a `200` and is dropped, since its address has no token.
-8. Run `npm run db:migrate` on the deployment database and redeploy with the three settings.
+8. Run `npm run db:migrate:prod` (production database, from `PRODUCTION_DATABASE_URL`; local work uses the `dev` branch) and redeploy with the three settings.
 
 Without `POSTMARK_INBOUND_ADDRESS`, `/email` says the forwarding address isn't set up on this site yet, and manual entry, pasted emails and invoice uploads work as usual.
 
