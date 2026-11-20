@@ -13,6 +13,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except the auth API, the inbound email webhook (its own password), Next internals and files like favicon.ico
-  matcher: ["/((?!api/auth/|api/email/inbound|_next/static|_next/image|.*\\..*).*)"],
+  // Everything except the auth API, the inbound email webhook (its own password), the health check, Next internals and files like favicon.ico
+  matcher: ["/((?!api/auth/|api/email/inbound|api/health$|_next/static|_next/image|.*\\..*).*)"],
 };
