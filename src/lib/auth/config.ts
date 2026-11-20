@@ -72,7 +72,7 @@ export function createAuth(db: Db, settings: AuthSettings = {}) {
       minPasswordLength: PASSWORD_MIN_LENGTH,
       maxPasswordLength: PASSWORD_MAX_LENGTH,
     },
-    // No profile screen yet; closed so names and images can't skip the sign-up checks
+    // Closed so names and images can't skip the sign-up checks; the Account page renames through a server action
     disabledPaths: ["/update-user"],
     // In the database so limits hold across serverless instances (on in production only)
     rateLimit: { storage: "database", ...settings.rateLimit },

@@ -3,7 +3,9 @@ import { listOperationSetupsForOwner, saveOperationSetupForOwner, pauseOperation
 import { cancelOrderForOwner, listOrdersForOwner, type NewOrder, recordOrderForOwner } from "./orders";
 import { createHash } from "node:crypto";
 import { getDb } from "@/db/client";
-import { getCurrentUser } from "@/lib/auth/server";
+import { getAuth, getCurrentUser } from "@/lib/auth/server";
+import { passwordMatches } from "@/lib/auth/password-check";
+import { deleteAccountForOwner, renameOwner } from "./account";
 import { assertCanWrite } from "@/lib/demo";
 import type { StructureAdvice } from "@/lib/structure/advise";
 import type { DetailKey } from "@/lib/details";
@@ -771,6 +773,19 @@ export async function setMyJourneyMark(mark: { key: string; url: string | null; 
 export async function clearMyJourneyMark(key: string) {
   const user = await writer();
   return clearJourneyMarkForOwner(getDb(), user.id, key);
+}
+
+// Same name rules as sign-up; false when the name isn't allowed
+export async function renameMyAccount(name: string) {
+  const user = await writer();
+  return renameOwner(getDb(), user.id, name);
+}
+
+// Removes the owner and everything they own, once their password checks out; false when it doesn't
+export async function deleteMyAccount(password: string) {
+  const user = await writer();
+  if (!(await passwordMatches(getAuth(), user.id, password))) return false;
+  return deleteAccountForOwner(getDb(), user.id);
 }
 
 // The few facts the menu needs to show which steps are done

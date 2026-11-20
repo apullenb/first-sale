@@ -27,6 +27,7 @@ const WRITES = [
   "replanMyPlan", "saveMyStructureAdvice", "saveMyInsights", "markMyInsight", "setMyJourneyMark", "clearMyJourneyMark",
   "setMyOrderTotal", "progressMyOrder", "recordMyPayment", "scheduleMyOrder", "addMyCustomerMessage", "processMyCustomerMessage", "retryMyCustomerMessage", "dismissMyCustomerMessage", "getMyForwardingAddress", "newMyForwardingAddress", "clearMyForwardingConfirmation", "readMyNewEmail", "markMyReplySent",
   "saveMyOperationSetup", "pauseMyOperationSetup", "recordMyOrder", "cancelMyOrder", "replaceMyOrderLines", "updateMyOrderDetails", "addMyEmailDemoOrder", "clearMyEmailDemoOrders",
+  "renameMyAccount", "deleteMyAccount",
 ];
 
 const READS = [
